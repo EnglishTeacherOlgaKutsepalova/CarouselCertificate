@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сертификат «Карусель»</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:Montserrat,sans-serif;
+    background:#f4f6fb;
+    min-height:100vh;
+    padding:24px;
+}
+
+.wrapper{
+    max-width:1400px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:24px;
+}
+
+.panel{
+    background:white;
+    border-radius:20px;
+    padding:24px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    height:fit-content;
+}
+
+.panel h1{
+    font-size:24px;
+    margin-bottom:10px;
+}
+
+.panel p{
+    color:#666;
+    font-size:14px;
+    margin-bottom:24px;
+}
+
+.field{
+    margin-bottom:20px;
+}
+
+.field label{
+    display:block;
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:8px;
+}
+
+.field input[type=text]{
+    width:100%;
+    padding:12px;
+    border:1px solid #dcdcdc;
+    border-radius:10px;
+    font-size:16px;
+}
+
+.field input[type=range]{
+    width:100%;
+}
+
+.download-btn{
+    width:100%;
+    border:none;
+    cursor:pointer;
+    background:#ff5f87;
+    color:white;
+    padding:14px;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:700;
+}
+
+.download-btn:hover{
+    opacity:.9;
+}
+
+.stage{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    overflow:auto;
+}
+
+canvas{
+    max-width:100%;
+    height:auto;
+    display:block;
+    margin:auto;
+}
+
+.value{
+    font-size:13px;
+    color:#777;
+    margin-top:4px;
+}
+
+@media(max-width:1000px){
+    .wrapper{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+    <div class="panel">
+        <h1>Сертификат «Карусель»</h1>
+        <p>Введите имя участника и скачайте сертификат.</p>
+
+        <div class="field">
+            <label>Имя и фамилия</label>
+            <input
+                id="nameInput"
+                type="text"
+                value="Иван Иванов"
+                placeholder="Введите имя"
+            >
+        </div>
+
+        <div class="field">
+            <label>Размер шрифта</label>
+            <input
+                id="fontSize"
+                type="range"
+                min="30"
+                max="100"
+                value="58"
+            >
+            <div id="fontValue" class="value">58 px</div>
+        </div>
+
+        <button
+            class="download-btn"
+            id="downloadBtn"
+        >
+            Скачать сертификат
+        </button>
+    </div>
+
+    <div class="stage">
+        <canvas id="canvas"></canvas>
+    </div>
+
+</div>
+
+<script>
+
+const BG =
+'https://img.genially.com/656427f3b4e82f0019d59fb5/a409194b-9f99-4104-8faa-3bfbc9b6de8b.png';
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+const nameInput = document.getElementById('nameInput');
+const fontSizeInput = document.getElementById('fontSize');
+const fontValue = document.getElementById('fontValue');
+const downloadBtn = document.getElementById('downloadBtn');
+
+const img = new Image();
+img.crossOrigin = "anonymous";
+
+img.onload = () => {
+
+    canvas.width = img.width;
+    canvas.height = img.height;
+
+    draw();
+
+};
+
+img.src = BG;
+
+function draw(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.drawImage(
+        img,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    let name = nameInput.value.trim();
+
+    if(!name){
+        name = "Имя Фамилия";
+    }
+
+    let size = parseInt(fontSizeInput.value);
+
+    if(name.length > 25){
+        size = Math.min(size,48);
+    }
+
+    if(name.length > 35){
+        size = Math.min(size,40);
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.shadowColor = "rgba(0,0,0,.15)";
+    ctx.shadowBlur = 10;
+
+    ctx.fillStyle = "#d65b73";
+    ctx.font = `700 ${size}px Montserrat`;
+
+    const x = canvas.width / 2;
+    const y = canvas.height * 0.50;
+
+    ctx.fillText(name, x, y);
+
+    ctx.shadowBlur = 0;
+}
+
+nameInput.addEventListener('input', draw);
+
+fontSizeInput.addEventListener('input', () => {
+
+    fontValue.textContent =
+        fontSizeInput.value + ' px';
+
+    draw();
+
+});
+
+downloadBtn.addEventListener('click', () => {
+
+    const link = document.createElement('a');
+
+    const filename =
+        (nameInput.value || 'certificate')
+        .replace(/[^\wа-яё]+/gi,'_');
+
+    link.download =
+        filename + '.png';
+
+    link.href =
+        canvas.toDataURL('image/png');
+
+    link.click();
+
+});
+
+</script>
+
+</body>
+</html>
